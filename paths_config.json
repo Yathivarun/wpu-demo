@@ -1,0 +1,5 @@
+{
+    "lora_weights": "./checkpoints/iiith-20-sdxl-lora.safetensors",
+    "face_adapter": "./checkpoints/ip-adapter.bin",
+    "textual_inversion": "./checkpoints/iiith-20-sdxl-lora_emb.safetensors"
+}

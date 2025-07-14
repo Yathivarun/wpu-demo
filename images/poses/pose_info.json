@@ -1,0 +1,65 @@
+{
+    "1": {
+        "scene_id": 1,
+        "face_id": 1,
+        "pose": "left",
+        "facial_presentation": "perceived_masculine",
+        "seed": 7953846770397956
+    },
+    "2": {
+        "scene_id": 1,
+        "face_id": 3,
+        "pose": "front",
+        "facial_presentation": "perceived_feminine",
+        "seed": 3941670554033407
+    },
+    "3": {
+        "scene_id": 2,
+        "face_id": 3,
+        "pose": "right",
+        "facial_presentation": "perceived_masculine",
+        "seed": 2865628707830809
+    },
+    "4": {
+        "scene_id": 2,
+        "face_id": 5,
+        "pose": "right",
+        "facial_presentation": "perceived_feminine",
+        "seed": 1882284748404727
+    },
+    "5": {
+        "scene_id": 3,
+        "face_id": 5,
+        "pose": "front",
+        "facial_presentation": "perceived_masculine",
+        "seed": 5969450780707195
+    },
+    "6": {
+        "scene_id": 3,
+        "face_id": 2,
+        "pose": "front",
+        "facial_presentation": "perceived_feminine",
+        "seed": 1921701908167821
+    },
+    "7": {
+        "scene_id": 4,
+        "face_id": 3,
+        "pose": "left",
+        "facial_presentation": "perceived_masculine",
+        "seed": 5427879607761181
+    },
+    "8": {
+        "scene_id": 4,
+        "face_id": 2,
+        "pose": "left",
+        "facial_presentation": "perceived_feminine",
+        "seed": 2923504035666898
+    },
+    "9": {
+        "scene_id": 5,
+        "face_id": 1,
+        "pose": "right",
+        "facial_presentation": "perceived_masculine",
+        "seed": 8280260681356437
+    }
+}

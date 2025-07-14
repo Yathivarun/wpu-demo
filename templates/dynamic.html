@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Face Labeling Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body class="bg-gray-100 font-sans">
+  <div class="sticky top-0 bg-white shadow-md z-10 p-4 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-800">👤 Face Labeling Interface</h1>
+    <button onclick="submitAll()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg shadow">
+      🚀 Submit All
+    </button>
+  </div>
+
+  <div id="container" class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+  <script>
+    let identitiesState = {};
+
+    async function fetchImages() {
+      const res = await fetch("/images");
+      const identities = await res.json();
+      const container = document.getElementById("container");
+      container.innerHTML = "";
+
+      identities.forEach(([id, data]) => {
+        const div = document.createElement("div");
+        div.className = "bg-white rounded-xl shadow hover:shadow-lg transition p-4 flex flex-col items-center";
+        div.id = `identity-${id}`;
+
+        div.innerHTML = `<div class="flex items-center justify-between w-full">
+            <h2 class="text-lg font-semibold text-gray-700">${id}</h2>
+            <span class="text-xs px-2 py-1 rounded-full ${data.exists ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                ${data.exists ? 'Already in DB' : 'New'}
+            </span>
+            </div>`;
+
+        const imageRow = document.createElement("div");
+        imageRow.className = "flex justify-center gap-2 my-4";
+
+        ["FV", "LV", "RV"].forEach(pose => {
+            if (data.images[pose]) {
+            const imgWrapper = document.createElement("div");
+            imgWrapper.className = "flex flex-col items-center";
+            imgWrapper.innerHTML = `
+                <img src="/static/faces/${data.images[pose]}" class="rounded-md shadow w-24 h-24 object-cover" alt="${pose}">
+                <span class="text-xs mt-1 text-gray-500">${pose}</span>
+            `;
+            imageRow.appendChild(imgWrapper);
+            }
+        });
+        div.appendChild(imageRow);
+
+        // Preserve prior selection from local state or DB
+        const selected = identitiesState[id]?.presentation || data.current_presentation || "";
+
+        const presOptions = `
+            <option value="">Select</option>
+            <option value="perceived_feminine" ${selected === "perceived_feminine" ? "selected" : ""}>Perceived Feminine</option>
+            <option value="perceived_masculine" ${selected === "perceived_masculine" ? "selected" : ""}>Perceived Masculine</option>
+        `;
+
+        div.innerHTML += `
+            <div class="w-full">
+            <label class="text-sm text-gray-600">Facial Presentation:</label>
+            <select id="presentation-${id}" onchange="updateState('${id}')" class="w-full mt-1 p-2 border rounded">
+                ${presOptions}
+            </select>
+            </div>
+
+            <div class="mt-3 w-full flex items-center justify-between">
+            <label class="flex items-center gap-2 text-sm text-gray-600">
+                <input type="checkbox" id="overwrite-${id}" onchange="updateState('${id}')" class="rounded"
+                ${identitiesState[id]?.overwrite ? "checked" : ""}>
+                Overwrite if exists
+            </label>
+            <button onclick="submitOne('${id}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 text-sm rounded shadow">
+                Submit
+            </button>
+            </div>
+
+            <div id="status-${id}" class="text-xs text-center mt-2 h-5 font-medium text-gray-700"></div>
+        `;
+
+        container.appendChild(div);
+        });
+    }
+
+    function updateState(id) {
+      const pres = document.getElementById(`presentation-${id}`).value;
+      const overwrite = document.getElementById(`overwrite-${id}`).checked;
+      identitiesState[id] = { presentation: pres, overwrite: overwrite };
+    }
+
+    async function submitOne(id) {
+      updateState(id);
+      const meta = identitiesState[id];
+      const statusEl = document.getElementById(`status-${id}`);
+
+      if (!meta || !meta.presentation) {
+        statusEl.innerText = "⚠️ Select presentation first.";
+        statusEl.className = "text-yellow-600 mt-2 text-xs font-medium";
+        return;
+      }
+
+      const res = await fetch(`/submit/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(meta)
+      });
+
+      const result = await res.json();
+      if (res.ok) {
+        statusEl.innerText = "✅ Submitted";
+        statusEl.className = "text-green-600 mt-2 text-xs font-medium";
+      } else {
+        statusEl.innerText = `❌ ${result.error}`;
+        statusEl.className = "text-red-600 mt-2 text-xs font-medium";
+      }
+    }
+
+    async function submitAll() {
+      document.querySelectorAll(".identity").forEach(div => {
+        const id = div.id.replace("identity-", "");
+        updateState(id);
+      });
+
+      const filtered = Object.fromEntries(
+        Object.entries(identitiesState).filter(([_, v]) => v.presentation)
+      );
+
+      if (Object.keys(filtered).length === 0) {
+        alert("⚠️ No identities with selected presentation.");
+        return;
+      }
+
+      const res = await fetch(`/submit-all`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(filtered)
+      });
+
+      const results = await res.json();
+      Object.entries(results).forEach(([id, msg]) => {
+        const statusEl = document.getElementById(`status-${id}`);
+        statusEl.innerText = msg.includes("Success") ? "✅ Submitted" : `❌ ${msg}`;
+        statusEl.className = msg.includes("Success") ? "text-green-600 mt-2 text-xs font-medium" : "text-red-600 mt-2 text-xs font-medium";
+      });
+    }
+
+    setInterval(fetchImages, 5000); // Auto-refresh every 5s
+    fetchImages(); // Initial load
+  </script>
+</body>
+</html>
