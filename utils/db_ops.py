@@ -41,7 +41,8 @@ def match_embedding(face_embedding):
         LIMIT 1
     """, (face_embedding.tolist(),))
     result = cur.fetchone()
-    if not result:
+    print(f"Similarity: {result[1]}")
+    if not result or result[1] < 200:
         return None
     identity_id = result[0]
     cur.close()
