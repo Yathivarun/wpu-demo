@@ -1,0 +1,89 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "generative_portrait_service"
+version = "0.1.0"
+description = "A production-ready service for generating stylized portraits using a diffusion pipeline."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "UNLICENSED"}
+authors = [
+    {name = "Yathi Varun", email = "yathivarun2004@gmail.com"}
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+# --- Core Dependencies ---
+dependencies = [
+    # API Framework
+    "fastapi",
+    "python-multipart",
+    "uvicorn[standard]",
+    "flask",
+    "requests",
+    "python-dotenv",
+
+    # AI / ML Pipeline
+    "onnx",
+    "onnxruntime-gpu",
+    "torch",
+    "torchvision",
+    "torchaudio",
+    "diffusers",
+    "transformers",
+    "peft",
+    "accelerate",
+    "safetensors",
+    "insightface",
+    "controlnet-aux",
+    "nvtx",
+
+    # Database
+    "pymilvus",
+
+    # Image & Data Handling
+    "numpy",
+    "pillow",
+    "opencv-python-headless"
+]
+
+[project.optional-dependencies]
+# Dependencies for development (testing, linting, formatting)
+dev = [
+    "pytest",
+    "ruff",
+    "black",
+    "matplotlib",
+    "ipykernel",
+    "jupyter"
+]
+
+# --- Package Discovery Configuration ---
+[tool.setuptools]
+packages = ["models", "db", "utils"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.png", "*.jpg"]
+
+# --- Tool Configuration ---
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+
+[tool.black]
+line-length = 120
+
+[tool.ruff.lint.per-file-ignores]
+"src/api/main.py" = ["E402"]
+"tests/test_api.py" = ["E402"]

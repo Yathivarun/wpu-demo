@@ -2,3 +2,4 @@ __pycache__
 checkpoints
 images/swapped_scenes
 static/faces
+generative_portrait_service.egg-info/
